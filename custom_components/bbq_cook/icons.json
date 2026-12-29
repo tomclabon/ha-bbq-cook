@@ -1,0 +1,109 @@
+{
+  "entity": {
+    "sensor": {
+      "pit_temperature": {
+        "default": "mdi:grill"
+      },
+      "pit_status": {
+        "default": "mdi:grill",
+        "state": {
+          "no_probes": "mdi:thermometer-off",
+          "warming_up": "mdi:fire",
+          "low": "mdi:thermometer-chevron-down",
+          "ok": "mdi:thumb-up",
+          "high": "mdi:thermometer-chevron-up"
+        }
+      },
+      "meat_temperature": {
+        "default": "mdi:food-steak"
+      },
+      "meat_status": {
+        "default": "mdi:food-steak",
+        "state": {
+          "no_probes": "mdi:thermometer-off",
+          "prepping": "mdi:knife",
+          "estimating": "mdi:timer-sand",
+          "cooking": "mdi:fire",
+          "stalled": "mdi:pause-circle-outline",
+          "wont_reach": "mdi:alert",
+          "cooling": "mdi:thermometer-chevron-down",
+          "ready": "mdi:thermometer-check",
+          "resting": "mdi:sleep"
+        }
+      },
+      "meat_eta": {
+        "default": "mdi:timer-outline"
+      },
+      "meat_rate": {
+        "default": "mdi:trending-up"
+      },
+      "alerts": {
+        "default": "mdi:bell-ring-outline"
+      }
+    },
+    "binary_sensor": {
+      "cook_in_progress": {
+        "default": "mdi:fire-off",
+        "state": {
+          "on": "mdi:fire"
+        }
+      }
+    },
+    "select": {
+      "probe_role": {
+        "default": "mdi:thermometer-probe"
+      },
+      "meat_stage": {
+        "default": "mdi:food-steak",
+        "state": {
+          "prepping": "mdi:knife",
+          "cooking": "mdi:fire",
+          "resting": "mdi:sleep"
+        }
+      },
+      "temperature_unit": {
+        "default": "mdi:temperature-fahrenheit",
+        "state": {
+          "celsius": "mdi:temperature-celsius"
+        }
+      }
+    },
+    "text": {
+      "meat_name": {
+        "default": "mdi:rename"
+      },
+      "probe_label": {
+        "default": "mdi:tag-outline"
+      }
+    },
+    "number": {
+      "meat_target": {
+        "default": "mdi:thermometer-check"
+      },
+      "pit_low": {
+        "default": "mdi:thermometer-low"
+      },
+      "pit_high": {
+        "default": "mdi:thermometer-high"
+      }
+    },
+    "datetime": {
+      "meat_cook_start": {
+        "default": "mdi:clock-start"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "default": "mdi:bell",
+        "state": {
+          "off": "mdi:bell-off"
+        }
+      }
+    }
+  },
+  "services": {
+    "acknowledge": {
+      "service": "mdi:bell-check"
+    }
+  }
+}

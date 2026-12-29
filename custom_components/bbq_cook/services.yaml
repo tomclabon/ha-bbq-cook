@@ -1,0 +1,14 @@
+acknowledge:
+  fields:
+    alert:
+      required: true
+      example: pit_low
+      selector:
+        text:
+    snooze_minutes:
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 1440
+          unit_of_measurement: min

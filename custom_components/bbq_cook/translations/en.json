@@ -1,0 +1,173 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "BBQ Cook",
+        "data": {
+          "name": "Name",
+          "probes": "Probe sensors",
+          "meat_slots": "Meat slots"
+        },
+        "data_description": {
+          "probes": "The thermometer's probe temperature sensors, in probe order.",
+          "meat_slots": "How many meats you might cook at once."
+        }
+      }
+    },
+    "error": {
+      "no_probes": "Choose at least one probe sensor."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": {
+          "probes": "Probe sensors",
+          "meat_slots": "Meat slots"
+        },
+        "data_description": {
+          "probes": "The thermometer's probe temperature sensors, in probe order.",
+          "meat_slots": "How many meats you might cook at once."
+        }
+      }
+    },
+    "error": {
+      "no_probes": "Choose at least one probe sensor."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "pit_temperature": {
+        "name": "Pit temperature"
+      },
+      "pit_status": {
+        "name": "Pit status",
+        "state": {
+          "no_probes": "No probes",
+          "warming_up": "Warming up",
+          "low": "Too low",
+          "ok": "OK",
+          "high": "Too high"
+        }
+      },
+      "meat_temperature": {
+        "name": "Meat {number} temperature"
+      },
+      "meat_status": {
+        "name": "Meat {number} status",
+        "state": {
+          "no_probes": "No probes",
+          "prepping": "Prepping",
+          "estimating": "Estimating",
+          "cooking": "Cooking",
+          "stalled": "Stalled",
+          "wont_reach": "Won't reach target",
+          "cooling": "Cooling",
+          "ready": "Ready",
+          "resting": "Resting"
+        }
+      },
+      "meat_eta": {
+        "name": "Meat {number} ETA"
+      },
+      "meat_rate": {
+        "name": "Meat {number} rate"
+      },
+      "alerts": {
+        "name": "Alerts"
+      }
+    },
+    "binary_sensor": {
+      "cook_in_progress": {
+        "name": "In progress"
+      },
+      "alert_pit_low": {
+        "name": "Pit too low"
+      },
+      "alert_pit_high": {
+        "name": "Pit too high"
+      },
+      "alert_probes_lost": {
+        "name": "Probes lost"
+      },
+      "alert_meat_ready": {
+        "name": "Meat {number} ready"
+      }
+    },
+    "select": {
+      "probe_role": {
+        "name": "Probe {number} role",
+        "state": {
+          "unused": "Unused",
+          "pit": "Pit",
+          "meat_1": "Meat 1",
+          "meat_2": "Meat 2",
+          "meat_3": "Meat 3",
+          "meat_4": "Meat 4",
+          "meat_5": "Meat 5",
+          "meat_6": "Meat 6"
+        }
+      },
+      "meat_stage": {
+        "name": "Meat {number} stage",
+        "state": {
+          "prepping": "Prepping",
+          "cooking": "Cooking",
+          "resting": "Resting"
+        }
+      },
+      "temperature_unit": {
+        "name": "Temperature unit",
+        "state": {
+          "fahrenheit": "°F",
+          "celsius": "°C"
+        }
+      }
+    },
+    "text": {
+      "meat_name": {
+        "name": "Meat {number} name"
+      },
+      "probe_label": {
+        "name": "Probe {number} label"
+      }
+    },
+    "number": {
+      "meat_target": {
+        "name": "Meat {number} target"
+      },
+      "pit_low": {
+        "name": "Pit low"
+      },
+      "pit_high": {
+        "name": "Pit high"
+      }
+    },
+    "datetime": {
+      "meat_cook_start": {
+        "name": "Meat {number} cook start"
+      }
+    },
+    "switch": {
+      "notifications": {
+        "name": "Notifications"
+      }
+    }
+  },
+  "services": {
+    "acknowledge": {
+      "name": "Acknowledge alert",
+      "description": "Acknowledge or snooze a cook alert. Acknowledging \"meat ready\" sets the meat to Resting.",
+      "fields": {
+        "alert": {
+          "name": "Alert",
+          "description": "pit_low, pit_high, probes_lost or meat_N_ready."
+        },
+        "snooze_minutes": {
+          "name": "Snooze minutes",
+          "description": "Snooze for this long instead of acknowledging (0 = acknowledge)."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "domain": "bbq_cook",
+  "name": "BBQ Cook",
+  "codeowners": ["@tomclabon"],
+  "config_flow": true,
+  "documentation": "https://github.com/tomclabon/ha-bbq-cook",
+  "integration_type": "helper",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/tomclabon/ha-bbq-cook/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
