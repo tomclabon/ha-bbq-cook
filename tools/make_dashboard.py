@@ -1,12 +1,17 @@
 """Generate dashboard/cook-dashboard.yaml (raw dashboard config). Edit this, not the output."""
 from __future__ import annotations
 
-import sys
+import argparse
+import re
 from pathlib import Path
 
 MEATS = 6
 PROBES = 6
-THERMOMETER = sys.argv[1] if len(sys.argv) > 1 else "kitchen_meat_probes"  # repo 1 device slug
+_args = argparse.ArgumentParser(description=__doc__)
+_args.add_argument("--cook", default="cook", help="entity prefix of the BBQ Cook device (its name, slugified)")
+_args.add_argument("--thermometer", default="kitchen_meat_probes", help="entity prefix of the thermometer device")
+ARGS = _args.parse_args()
+THERMOMETER = ARGS.thermometer
 
 TEMPLATES = r"""
 decluttering_templates:
@@ -31,20 +36,20 @@ decluttering_templates:
       cards:
         - type: markdown
           text_only: true
-          content: "## {{ states('text.cook_meat_[[n]]_name') or 'Meat [[n]]' }}"
+          content: "## {{ states('text.cook_meat_[[meat]]_name') or 'Meat [[meat]]' }}"
         - type: custom:config-template-card
           entities:
-            - number.cook_meat_[[n]]_target
-            - datetime.cook_meat_[[n]]_cook_start
-            - select.cook_meat_[[n]]_stage
-            - sensor.cook_meat_[[n]]_status
+            - number.cook_meat_[[meat]]_target
+            - datetime.cook_meat_[[meat]]_cook_start
+            - select.cook_meat_[[meat]]_stage
+            - sensor.cook_meat_[[meat]]_status
           variables:
-            TARGET: parseFloat(states['number.cook_meat_[[n]]_target'].state)
+            TARGET: parseFloat(states['number.cook_meat_[[meat]]_target'].state)
             BEHIND: >-
-              (() => { const s = Date.parse(states['datetime.cook_meat_[[n]]_cook_start'].state);
+              (() => { const s = Date.parse(states['datetime.cook_meat_[[meat]]_cook_start'].state);
               return isNaN(s) ? 120 : Math.max(30, Math.ceil((Date.now() - s) / 60000)); })()
             AHEAD: >-
-              (() => { const e = Date.parse(states['sensor.cook_meat_[[n]]_eta'].state);
+              (() => { const e = Date.parse(states['sensor.cook_meat_[[meat]]_eta'].state);
               return isNaN(e) ? 30 : Math.min(600, Math.max(30, Math.ceil((e - Date.now()) / 60000) + 30)); })()
           card:
             type: custom:apexcharts-card
@@ -70,7 +75,7 @@ decluttering_templates:
             experimental:
               color_threshold: true
             series:
-              - entity: sensor.cook_meat_[[n]]_temperature
+              - entity: sensor.cook_meat_[[meat]]_temperature
                 name: Meat
                 type: area
                 stroke_width: 2
@@ -93,7 +98,7 @@ decluttering_templates:
                     color: "#FFA600"
                   - value: ${TARGET}
                     color: "#4CAF50"
-              - entity: sensor.cook_meat_[[n]]_eta
+              - entity: sensor.cook_meat_[[meat]]_eta
                 name: Forecast
                 color: "#9E9E9E"
                 stroke_width: 2
@@ -101,7 +106,7 @@ decluttering_templates:
                 show:
                   in_header: false
                 data_generator: return entity.attributes.forecast || [];
-              - entity: number.cook_meat_[[n]]_target
+              - entity: number.cook_meat_[[meat]]_target
                 name: Target
                 color: "#4CAF50"
                 stroke_width: 1
@@ -111,25 +116,25 @@ decluttering_templates:
         - type: custom:decluttering-card
           template: cook_probe_line
           variables:
-            - group: meat_[[n]]
+            - group: meat_[[meat]]
         - type: grid
           columns: 2
           square: false
           cards:
             - type: tile
-              entity: sensor.cook_meat_[[n]]_status
+              entity: sensor.cook_meat_[[meat]]_status
               name: Status
             - type: tile
-              entity: sensor.cook_meat_[[n]]_eta
+              entity: sensor.cook_meat_[[meat]]_eta
               name: Ready
             - type: tile
-              entity: sensor.cook_meat_[[n]]_rate
+              entity: sensor.cook_meat_[[meat]]_rate
               name: Rate
             - type: tile
-              entity: datetime.cook_meat_[[n]]_cook_start
+              entity: datetime.cook_meat_[[meat]]_cook_start
               name: Started
         - type: tile
-          entity: select.cook_meat_[[n]]_stage
+          entity: select.cook_meat_[[meat]]_stage
           name: Stage
           features:
             - type: select-options
@@ -247,7 +252,7 @@ def cook_view() -> str:
     - type: custom:decluttering-card
       template: cook_meat
       variables:
-        - n: {n}"""
+        - meat: {n}"""
         )
     return f"""  - title: Cook
     path: cook
@@ -339,8 +344,12 @@ def settings_view() -> str:
 {indent(sections, 6)}"""
 
 
+def with_cook_prefix(text: str) -> str:
+    return re.sub(r"\b(sensor|binary_sensor|select|text|number|datetime|switch)\.cook_", rf"\1.{ARGS.cook}_", text)
+
+
 out = Path(__file__).resolve().parents[1] / "dashboard" / "cook-dashboard.yaml"
-out.write_text(
+out.write_text(with_cook_prefix(
     "# Generated by tools/make_dashboard.py. Paste into: dashboard -> ⋮ -> Edit -> ⋮ -> Raw configuration editor\n"
     "# Needs HACS frontend: apexcharts-card, config-template-card, decluttering-card\n"
     + TEMPLATES.strip("\n")
@@ -349,5 +358,5 @@ out.write_text(
     + "\n"
     + settings_view()
     + "\n"
-)
+))
 print(out)

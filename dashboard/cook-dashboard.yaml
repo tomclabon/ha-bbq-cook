@@ -7,10 +7,10 @@ decluttering_templates:
       type: markdown
       text_only: true
       content: >-
-        {%- set probes = state_attr('sensor.cook_[[group]]_temperature', 'probes') or [] -%}
+        {%- set probes = state_attr('sensor.kitchen_meat_cook_[[group]]_temperature', 'probes') or [] -%}
         {%- if probes | count > 1 -%}
         {%- for p in probes -%}
-        {{ states('text.cook_probe_' ~ p ~ '_label') or 'Probe ' ~ p }}
+        {{ states('text.kitchen_meat_cook_probe_' ~ p ~ '_label') or 'Probe ' ~ p }}
         {{ states('sensor.kitchen_meat_probes_probe_' ~ p, rounded=True, with_unit=True) }}
         {{- ' · ' if not loop.last }}
         {%- endfor -%}
@@ -22,20 +22,20 @@ decluttering_templates:
       cards:
         - type: markdown
           text_only: true
-          content: "## {{ states('text.cook_meat_[[n]]_name') or 'Meat [[n]]' }}"
+          content: "## {{ states('text.kitchen_meat_cook_meat_[[meat]]_name') or 'Meat [[meat]]' }}"
         - type: custom:config-template-card
           entities:
-            - number.cook_meat_[[n]]_target
-            - datetime.cook_meat_[[n]]_cook_start
-            - select.cook_meat_[[n]]_stage
-            - sensor.cook_meat_[[n]]_status
+            - number.kitchen_meat_cook_meat_[[meat]]_target
+            - datetime.kitchen_meat_cook_meat_[[meat]]_cook_start
+            - select.kitchen_meat_cook_meat_[[meat]]_stage
+            - sensor.kitchen_meat_cook_meat_[[meat]]_status
           variables:
-            TARGET: parseFloat(states['number.cook_meat_[[n]]_target'].state)
+            TARGET: parseFloat(states['number.kitchen_meat_cook_meat_[[meat]]_target'].state)
             BEHIND: >-
-              (() => { const s = Date.parse(states['datetime.cook_meat_[[n]]_cook_start'].state);
+              (() => { const s = Date.parse(states['datetime.kitchen_meat_cook_meat_[[meat]]_cook_start'].state);
               return isNaN(s) ? 120 : Math.max(30, Math.ceil((Date.now() - s) / 60000)); })()
             AHEAD: >-
-              (() => { const e = Date.parse(states['sensor.cook_meat_[[n]]_eta'].state);
+              (() => { const e = Date.parse(states['sensor.kitchen_meat_cook_meat_[[meat]]_eta'].state);
               return isNaN(e) ? 30 : Math.min(600, Math.max(30, Math.ceil((e - Date.now()) / 60000) + 30)); })()
           card:
             type: custom:apexcharts-card
@@ -61,7 +61,7 @@ decluttering_templates:
             experimental:
               color_threshold: true
             series:
-              - entity: sensor.cook_meat_[[n]]_temperature
+              - entity: sensor.kitchen_meat_cook_meat_[[meat]]_temperature
                 name: Meat
                 type: area
                 stroke_width: 2
@@ -84,7 +84,7 @@ decluttering_templates:
                     color: "#FFA600"
                   - value: ${TARGET}
                     color: "#4CAF50"
-              - entity: sensor.cook_meat_[[n]]_eta
+              - entity: sensor.kitchen_meat_cook_meat_[[meat]]_eta
                 name: Forecast
                 color: "#9E9E9E"
                 stroke_width: 2
@@ -92,7 +92,7 @@ decluttering_templates:
                 show:
                   in_header: false
                 data_generator: return entity.attributes.forecast || [];
-              - entity: number.cook_meat_[[n]]_target
+              - entity: number.kitchen_meat_cook_meat_[[meat]]_target
                 name: Target
                 color: "#4CAF50"
                 stroke_width: 1
@@ -102,25 +102,25 @@ decluttering_templates:
         - type: custom:decluttering-card
           template: cook_probe_line
           variables:
-            - group: meat_[[n]]
+            - group: meat_[[meat]]
         - type: grid
           columns: 2
           square: false
           cards:
             - type: tile
-              entity: sensor.cook_meat_[[n]]_status
+              entity: sensor.kitchen_meat_cook_meat_[[meat]]_status
               name: Status
             - type: tile
-              entity: sensor.cook_meat_[[n]]_eta
+              entity: sensor.kitchen_meat_cook_meat_[[meat]]_eta
               name: Ready
             - type: tile
-              entity: sensor.cook_meat_[[n]]_rate
+              entity: sensor.kitchen_meat_cook_meat_[[meat]]_rate
               name: Rate
             - type: tile
-              entity: datetime.cook_meat_[[n]]_cook_start
+              entity: datetime.kitchen_meat_cook_meat_[[meat]]_cook_start
               name: Started
         - type: tile
-          entity: select.cook_meat_[[n]]_stage
+          entity: select.kitchen_meat_cook_meat_[[meat]]_stage
           name: Stage
           features:
             - type: select-options
@@ -134,14 +134,14 @@ decluttering_templates:
           content: "## Pit"
         - type: custom:config-template-card
           entities:
-            - number.cook_pit_low
-            - number.cook_pit_high
-            - binary_sensor.cook_in_progress
+            - number.kitchen_meat_cook_pit_low
+            - number.kitchen_meat_cook_pit_high
+            - binary_sensor.kitchen_meat_cook_in_progress
           variables:
-            LOW: parseFloat(states['number.cook_pit_low'].state)
-            HIGH: parseFloat(states['number.cook_pit_high'].state)
+            LOW: parseFloat(states['number.kitchen_meat_cook_pit_low'].state)
+            HIGH: parseFloat(states['number.kitchen_meat_cook_pit_high'].state)
             BEHIND: >-
-              (() => { const a = states['binary_sensor.cook_in_progress'].attributes.cook_start;
+              (() => { const a = states['binary_sensor.kitchen_meat_cook_in_progress'].attributes.cook_start;
               const s = a ? Date.parse(a) : NaN;
               return isNaN(s) ? 180 : Math.max(60, Math.ceil((Date.now() - s) / 60000)); })()
           card:
@@ -163,7 +163,7 @@ decluttering_templates:
             experimental:
               color_threshold: true
             series:
-              - entity: sensor.cook_pit_temperature
+              - entity: sensor.kitchen_meat_cook_pit_temperature
                 name: Pit
                 type: area
                 stroke_width: 2
@@ -188,14 +188,14 @@ decluttering_templates:
                     color: "#FFA600"
                   - value: ${HIGH}
                     color: "#F44336"
-              - entity: number.cook_pit_low
+              - entity: number.kitchen_meat_cook_pit_low
                 name: Low
                 color: "#03A9F4"
                 stroke_width: 1
                 extend_to: now
                 show:
                   in_header: false
-              - entity: number.cook_pit_high
+              - entity: number.kitchen_meat_cook_pit_high
                 name: High
                 color: "#F44336"
                 stroke_width: 1
@@ -207,7 +207,7 @@ decluttering_templates:
           variables:
             - group: pit
         - type: tile
-          entity: sensor.cook_pit_status
+          entity: sensor.kitchen_meat_cook_pit_status
           name: Status
 
 views:
@@ -218,17 +218,17 @@ views:
     max_columns: 3
     badges:
       - type: entity
-        entity: binary_sensor.cook_in_progress
+        entity: binary_sensor.kitchen_meat_cook_in_progress
         show_name: false
       - type: entity
-        entity: sensor.cook_alerts
+        entity: sensor.kitchen_meat_cook_alerts
         show_name: true
         visibility:
           - condition: state
-            entity: sensor.cook_alerts
+            entity: sensor.kitchen_meat_cook_alerts
             state_not: "0"
       - type: entity
-        entity: switch.cook_notifications
+        entity: switch.kitchen_meat_cook_notifications
         show_name: false
         tap_action:
           action: toggle
@@ -236,13 +236,13 @@ views:
         entity: binary_sensor.kitchen_meat_probes_connected
         show_name: false
       - type: entity
-        entity: select.cook_temperature_unit
+        entity: select.kitchen_meat_cook_temperature_unit
         show_name: false
     sections:
       - type: grid
         visibility:
           - condition: state
-            entity: sensor.cook_pit_status
+            entity: sensor.kitchen_meat_cook_pit_status
             state_not: no_probes
         cards:
           - type: custom:decluttering-card
@@ -250,63 +250,63 @@ views:
       - type: grid
         visibility:
           - condition: state
-            entity: sensor.cook_meat_1_status
+            entity: sensor.kitchen_meat_cook_meat_1_status
             state_not: no_probes
         cards:
           - type: custom:decluttering-card
             template: cook_meat
             variables:
-              - n: 1
+              - meat: 1
       - type: grid
         visibility:
           - condition: state
-            entity: sensor.cook_meat_2_status
+            entity: sensor.kitchen_meat_cook_meat_2_status
             state_not: no_probes
         cards:
           - type: custom:decluttering-card
             template: cook_meat
             variables:
-              - n: 2
+              - meat: 2
       - type: grid
         visibility:
           - condition: state
-            entity: sensor.cook_meat_3_status
+            entity: sensor.kitchen_meat_cook_meat_3_status
             state_not: no_probes
         cards:
           - type: custom:decluttering-card
             template: cook_meat
             variables:
-              - n: 3
+              - meat: 3
       - type: grid
         visibility:
           - condition: state
-            entity: sensor.cook_meat_4_status
+            entity: sensor.kitchen_meat_cook_meat_4_status
             state_not: no_probes
         cards:
           - type: custom:decluttering-card
             template: cook_meat
             variables:
-              - n: 4
+              - meat: 4
       - type: grid
         visibility:
           - condition: state
-            entity: sensor.cook_meat_5_status
+            entity: sensor.kitchen_meat_cook_meat_5_status
             state_not: no_probes
         cards:
           - type: custom:decluttering-card
             template: cook_meat
             variables:
-              - n: 5
+              - meat: 5
       - type: grid
         visibility:
           - condition: state
-            entity: sensor.cook_meat_6_status
+            entity: sensor.kitchen_meat_cook_meat_6_status
             state_not: no_probes
         cards:
           - type: custom:decluttering-card
             template: cook_meat
             variables:
-              - n: 6
+              - meat: 6
   - title: Settings
     path: settings
     icon: mdi:cog
@@ -321,39 +321,39 @@ views:
             entities:
               - type: section
                 label: Probe 1
-              - entity: select.cook_probe_1_role
+              - entity: select.kitchen_meat_cook_probe_1_role
                 name: Role
-              - entity: text.cook_probe_1_label
+              - entity: text.kitchen_meat_cook_probe_1_label
                 name: Label
               - type: section
                 label: Probe 2
-              - entity: select.cook_probe_2_role
+              - entity: select.kitchen_meat_cook_probe_2_role
                 name: Role
-              - entity: text.cook_probe_2_label
+              - entity: text.kitchen_meat_cook_probe_2_label
                 name: Label
               - type: section
                 label: Probe 3
-              - entity: select.cook_probe_3_role
+              - entity: select.kitchen_meat_cook_probe_3_role
                 name: Role
-              - entity: text.cook_probe_3_label
+              - entity: text.kitchen_meat_cook_probe_3_label
                 name: Label
               - type: section
                 label: Probe 4
-              - entity: select.cook_probe_4_role
+              - entity: select.kitchen_meat_cook_probe_4_role
                 name: Role
-              - entity: text.cook_probe_4_label
+              - entity: text.kitchen_meat_cook_probe_4_label
                 name: Label
               - type: section
                 label: Probe 5
-              - entity: select.cook_probe_5_role
+              - entity: select.kitchen_meat_cook_probe_5_role
                 name: Role
-              - entity: text.cook_probe_5_label
+              - entity: text.kitchen_meat_cook_probe_5_label
                 name: Label
               - type: section
                 label: Probe 6
-              - entity: select.cook_probe_6_role
+              - entity: select.kitchen_meat_cook_probe_6_role
                 name: Role
-              - entity: text.cook_probe_6_label
+              - entity: text.kitchen_meat_cook_probe_6_label
                 name: Label
       - type: grid
         cards:
@@ -361,13 +361,13 @@ views:
             heading: Pit and alerts
           - type: entities
             entities:
-              - entity: number.cook_pit_low
+              - entity: number.kitchen_meat_cook_pit_low
                 name: Pit low
-              - entity: number.cook_pit_high
+              - entity: number.kitchen_meat_cook_pit_high
                 name: Pit high
-              - entity: switch.cook_notifications
+              - entity: switch.kitchen_meat_cook_notifications
                 name: Notifications
-              - entity: select.cook_temperature_unit
+              - entity: select.kitchen_meat_cook_temperature_unit
                 name: Units
       - type: grid
         cards:
@@ -376,66 +376,66 @@ views:
           - type: entities
             title: Meat 1
             entities:
-              - entity: text.cook_meat_1_name
+              - entity: text.kitchen_meat_cook_meat_1_name
                 name: Name
-              - entity: number.cook_meat_1_target
+              - entity: number.kitchen_meat_cook_meat_1_target
                 name: Target
-              - entity: select.cook_meat_1_stage
+              - entity: select.kitchen_meat_cook_meat_1_stage
                 name: Stage
-              - entity: datetime.cook_meat_1_cook_start
+              - entity: datetime.kitchen_meat_cook_meat_1_cook_start
                 name: Cook start
           - type: entities
             title: Meat 2
             entities:
-              - entity: text.cook_meat_2_name
+              - entity: text.kitchen_meat_cook_meat_2_name
                 name: Name
-              - entity: number.cook_meat_2_target
+              - entity: number.kitchen_meat_cook_meat_2_target
                 name: Target
-              - entity: select.cook_meat_2_stage
+              - entity: select.kitchen_meat_cook_meat_2_stage
                 name: Stage
-              - entity: datetime.cook_meat_2_cook_start
+              - entity: datetime.kitchen_meat_cook_meat_2_cook_start
                 name: Cook start
           - type: entities
             title: Meat 3
             entities:
-              - entity: text.cook_meat_3_name
+              - entity: text.kitchen_meat_cook_meat_3_name
                 name: Name
-              - entity: number.cook_meat_3_target
+              - entity: number.kitchen_meat_cook_meat_3_target
                 name: Target
-              - entity: select.cook_meat_3_stage
+              - entity: select.kitchen_meat_cook_meat_3_stage
                 name: Stage
-              - entity: datetime.cook_meat_3_cook_start
+              - entity: datetime.kitchen_meat_cook_meat_3_cook_start
                 name: Cook start
           - type: entities
             title: Meat 4
             entities:
-              - entity: text.cook_meat_4_name
+              - entity: text.kitchen_meat_cook_meat_4_name
                 name: Name
-              - entity: number.cook_meat_4_target
+              - entity: number.kitchen_meat_cook_meat_4_target
                 name: Target
-              - entity: select.cook_meat_4_stage
+              - entity: select.kitchen_meat_cook_meat_4_stage
                 name: Stage
-              - entity: datetime.cook_meat_4_cook_start
+              - entity: datetime.kitchen_meat_cook_meat_4_cook_start
                 name: Cook start
           - type: entities
             title: Meat 5
             entities:
-              - entity: text.cook_meat_5_name
+              - entity: text.kitchen_meat_cook_meat_5_name
                 name: Name
-              - entity: number.cook_meat_5_target
+              - entity: number.kitchen_meat_cook_meat_5_target
                 name: Target
-              - entity: select.cook_meat_5_stage
+              - entity: select.kitchen_meat_cook_meat_5_stage
                 name: Stage
-              - entity: datetime.cook_meat_5_cook_start
+              - entity: datetime.kitchen_meat_cook_meat_5_cook_start
                 name: Cook start
           - type: entities
             title: Meat 6
             entities:
-              - entity: text.cook_meat_6_name
+              - entity: text.kitchen_meat_cook_meat_6_name
                 name: Name
-              - entity: number.cook_meat_6_target
+              - entity: number.kitchen_meat_cook_meat_6_target
                 name: Target
-              - entity: select.cook_meat_6_stage
+              - entity: select.kitchen_meat_cook_meat_6_stage
                 name: Stage
-              - entity: datetime.cook_meat_6_cook_start
+              - entity: datetime.kitchen_meat_cook_meat_6_cook_start
                 name: Cook start
